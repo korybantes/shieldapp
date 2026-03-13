@@ -1,0 +1,101 @@
+# Shield — Android App Implementation Plan
+
+## Overview
+Convert the existing Windows desktop "Ekran Koruyucu" application into a native Android app called **Shield**. The app monitors the screen for NSFW content using on-device ML, blocks the screen when detected, and includes robust anti-uninstall protection.
+
+## Client Requirements Summary
+
+| Feature | Description |
+|---------|-------------|
+| **Streak Display** | Show streak in days + hours |
+| **NSFW Sensitivity** | User selects between 85%–95% threshold |
+| **Google Sign-In** | Reduce friction for onboarding |
+| **Home Page** | Settings section + custom motivational quote (shown during blocking) |
+| **Block Logs** | Timestamped log of all blocks with NSFW score & duration |
+| **Uninstall Protection** | Complex code + 12-hour cooldown before uninstall is enabled |
+| **Screenshot Analysis** | Take screenshot every 2 seconds, analyze with NSFW model, app-independent |
+
+## Architecture
+
+### Technology Choice: **React Native (Expo) + Native Modules**
+
+> [!IMPORTANT]
+> The core screenshot capture + ML analysis MUST be implemented as a native Android foreground service. React Native handles the UI only. However, for the initial prototype, we'll build a fully functional UI with simulated analysis that can later be connected to native modules.
+
+### Key Technical Decisions
+
+1. **UI Layer**: React Native with Expo (beautiful UI matching the HTML mockup)
+2. **Navigation**: React Navigation (Bottom Tabs)
+3. **Storage**: AsyncStorage for local persistence
+4. **Auth**: Google Sign-In via `@react-native-google-signin`
+5. **NSFW Detection**: Native module wrapping ONNX Runtime with OpenNSFW2 model
+6. **Screen Capture**: MediaProjection API (native Android)
+7. **Blocking Overlay**: System Alert Window (TYPE_APPLICATION_OVERLAY)
+8. **Uninstall Protection**: Device Admin API
+
+### App Screens
+
+```mermaid
+graph LR
+    A[Login Screen] --> B[Home/Shield]
+    B --> C[Logs]
+    B --> D[Settings]
+    C --> B
+    D --> B
+```
+
+## Phase 1: UI Implementation (Current Focus)
+
+### Screen 1: Login
+- Shield logo with ambient glow
+- "Welcome to Shield" title
+- Google Sign-In button
+- Terms & Privacy links
+
+### Screen 2: Home (Shield)
+- Top bar with greeting + settings icon
+- Status pill ("Monitoring Active" with pulse animation)
+- Shield hero with orbiting animation
+- Streak display (Days : Hours : Minutes)
+- Motivational quote card (editable)
+- NSFW sensitivity slider (85%–95%)
+
+### Screen 3: Logs
+- Summary stats (Today, This Week, vs Last Week)
+- Filter pills (All, Today, This Week)
+- Date-grouped log entries with:
+  - Timestamp
+  - NSFW percentage badge (color-coded)
+  - Block duration
+  - Progress bar
+
+### Screen 4: Settings
+- Uninstall Protection card (steps explanation)
+- Detection settings (NSFW Threshold, Block Duration)
+- Subscription plans
+- Personalization (Quote, Notifications)
+- Account management
+
+## Phase 2: Native Functionality (Future)
+- Foreground service for continuous monitoring
+- MediaProjection screenshot capture
+- ONNX Runtime NSFW inference
+- System overlay for blocking
+- Device Admin for uninstall protection
+
+## Design System (from UI.html)
+
+| Token | Value |
+|-------|-------|
+| `--bg-primary` | `#08081A` |
+| `--bg-secondary` | `#0E0E24` |
+| `--bg-card` | `#131336` |
+| `--bg-card-hover` | `#191950` |
+| `--accent` | `#2DD4A8` |
+| `--amber` | `#F4A261` |
+| `--red` | `#FF6B6B` |
+| `--text-primary` | `#EEEEF6` |
+| `--text-secondary` | `#6E6E94` |
+| `--text-muted` | `#3E3E5E` |
+| Font Primary | Plus Jakarta Sans |
+| Font Mono | JetBrains Mono |
